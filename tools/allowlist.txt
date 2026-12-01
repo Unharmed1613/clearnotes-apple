@@ -1,0 +1,12 @@
+.gitignore
+README.md
+project.yml
+.github/workflows/ci.yml
+Core/**/*.swift
+Host/*.swift
+Probe/**/*
+docs/testanleitung.md
+tools/*.py
+tools/*.sh
+tools/allowlist.txt
+tools/tests/*.py

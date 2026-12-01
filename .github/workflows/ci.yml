@@ -1,0 +1,45 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: python3 -m unittest discover -s tools/tests -v
+      - run: swift test --package-path Core
+      - run: brew install xcodegen && xcodegen generate
+      - name: Build
+        run: |
+          set -euo pipefail
+          for n in 1 2; do
+            v="MARKETING_VERSION=$n.0 CURRENT_PROJECT_VERSION=$n"
+            xcodebuild -scheme ProbeiOS -configuration Release -sdk iphoneos -derivedDataPath build/ios$n CODE_SIGNING_ALLOWED=NO $v build -quiet
+            xcodebuild -scheme ProbeiOS -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim$n CODE_SIGN_IDENTITY=- $v build -quiet
+            xcodebuild -scheme ProbeMac -configuration Release -destination 'generic/platform=macOS' -derivedDataPath build/mac$n ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO $v build -quiet
+            mkdir -p build/ipa$n/Payload build/out
+            cp -R build/ios$n/Build/Products/Release-iphoneos/clearnotes-probe.app build/ipa$n/Payload/
+            (cd build/ipa$n && zip -qry ../out/clearnotes-probe-$n.ipa Payload)
+            lipo -archs build/mac$n/Build/Products/Release/clearnotes-probe.app/Contents/MacOS/clearnotes-probe
+          done
+          python3 tools/make_altstore.py https://example.invalid "$(date +%F)" build/out/altstore-check.json build/out/clearnotes-probe-2.ipa build/out/clearnotes-probe-1.ipa
+          (cd build/out && shasum -a 256 *.ipa | tee SHA256SUMS.txt)
+      - name: Mac restart, update and keychain (T1-T3, T5)
+        run: bash tools/mac_resign_test.sh build/mac1/Build/Products/Release/clearnotes-probe.app build/mac2/Build/Products/Release/clearnotes-probe.app build/reports/mac
+      - name: iPhone simulator
+        if: ${{ !cancelled() }}
+        run: bash tools/sim_test.sh "iPhone 17" build/sim1/Build/Products/Release-iphonesimulator/clearnotes-probe.app build/sim2/Build/Products/Release-iphonesimulator/clearnotes-probe.app build/reports/iphone
+      - name: iPad simulator
+        if: ${{ !cancelled() }}
+        run: bash tools/sim_test.sh "iPad (A16)" build/sim1/Build/Products/Release-iphonesimulator/clearnotes-probe.app build/sim2/Build/Products/Release-iphonesimulator/clearnotes-probe.app build/reports/ipad
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() }}
+        with: { name: reports, path: build/reports, if-no-files-found: warn }
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with: { name: probe-ios, path: build/out }
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with: { name: probe-mac, path: "build/reports/mac/*.dmg" }

@@ -1,0 +1,42 @@
+name: ClearnotesProbe
+options: { bundleIdPrefix: eu.clearnotes, deploymentTarget: { iOS: "16.4", macOS: "13.3" } }
+packages: { ClearnotesCore: { path: Core } }
+settings:
+  base: { SWIFT_VERSION: "5.0", MARKETING_VERSION: "1.0", CURRENT_PROJECT_VERSION: "1", PRODUCT_BUNDLE_IDENTIFIER: eu.clearnotes.probe, PRODUCT_NAME: clearnotes-probe }
+targetTemplates:
+  Probe:
+    sources:
+      - path: Host
+      - path: Probe/www
+        type: folder
+        buildPhase: resources
+    dependencies: [{ package: ClearnotesCore }]
+targets:
+  ProbeiOS:
+    templates: [Probe]
+    type: application
+    platform: iOS
+    sources: [Probe/iOS]
+    settings: { base: { TARGETED_DEVICE_FAMILY: "1,2" } }
+    info:
+      path: build/ProbeiOS-Info.plist
+      properties:
+        CFBundleDisplayName: clearnotes probe
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+  ProbeMac:
+    templates: [Probe]
+    type: application
+    platform: macOS
+    sources: [Probe/macOS]
+    info:
+      path: build/ProbeMac-Info.plist
+      properties:
+        CFBundleDisplayName: clearnotes probe
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+schemes:
+  ProbeiOS: { build: { targets: { ProbeiOS: all } } }
+  ProbeMac: { build: { targets: { ProbeMac: all } } }
