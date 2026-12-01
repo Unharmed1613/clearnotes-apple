@@ -53,11 +53,13 @@ reset
 cert="clearnotes probe test"
 run "$v1" "$cert" first cert-1 ""
 run "$v1" "$cert" kept cert-2-restart ""
-run "$v2" "$cert" kept cert-3-update ""
+# Known and accepted: the keychain prompt after an update. Every other loss still fails.
+run "$v2" "$cert" kept cert-3-update "--accept-prompt"
 for n in 1 2; do
   src="$v1"; [ "$n" = 2 ] && src="$v2"
   rm -rf "$work/dmg"; mkdir "$work/dmg"; ditto "$src" "$work/dmg/clearnotes probe.app"
   codesign --force --deep -s "$cert" "$work/dmg/clearnotes probe.app"
   hdiutil create -volname "clearnotes probe" -srcfolder "$work/dmg" -format UDZO "$out/clearnotes-probe-$n.dmg"
+  hdiutil verify "$out/clearnotes-probe-$n.dmg"
 done
 (cd "$out" && shasum -a 256 *.dmg | tee SHA256SUMS.txt)

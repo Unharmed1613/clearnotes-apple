@@ -24,6 +24,11 @@ nur du selbst ein. Schick es niemandem, auch uns nicht.
 1. `clearnotes-probe-1.dmg` im Browser laden, öffnen, App in „Programme“ ziehen.
 2. App öffnen. macOS blockiert sie. Unter Systemeinstellungen › Datenschutz & Sicherheit auf „Dennoch öffnen“. Foto 1.
 3. App beenden, öffnen. Foto 2. Mac neu starten, öffnen. Foto 3.
-4. `clearnotes-probe-2.dmg` laden, App in „Programme“ ersetzen, öffnen. Foto 4.
-5. Bitte notieren: Kam eine Frage zum Schlüsselbund? Wann, und wie oft musste „Dennoch öffnen“ gedrückt werden?
+4. `clearnotes-probe-2.dmg` laden, App in „Programme“ ersetzen, öffnen (falls nötig wieder „Dennoch öffnen“).
+   Wahrscheinlich fragt macOS nun nach dem Schlüsselbund. Das ist erwartet. Foto vom Dialog, dann „Verweigern“. Foto 4.
+   Die Seite meldet dann „ES FEHLT ETWAS“, das ist hier richtig so.
+5. App beenden, öffnen, im Dialog dein Mac-Passwort eingeben und „Immer erlauben“. Foto 5. Das Passwort gehört
+   nur in diesen macOS-Dialog, fotografiere es nicht mit und schick es niemandem.
+6. App beenden, öffnen. Foto 6. Kommt die Frage noch einmal? Kam gar kein Dialog, bitte auch das notieren.
+7. Bitte notieren: Kam eine Frage zum Schlüsselbund? Wann, und wie oft musste „Dennoch öffnen“ gedrückt werden?
    Schalte keine Schutzfunktion des Macs ab und gib keine Terminal-Befehle dafür ein.
